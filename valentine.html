@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vasudha, be my Valentine?</title>
+  <style>
+    :root{
+      --bg1:#f7c6d9;
+      --bg2:#f3b7d0;
+      --card:#ffffffcc;
+      --shadow: 0 18px 50px rgba(0,0,0,.12);
+      --pink:#e91e63;
+      --pinkDark:#c41652;
+      --gray:#e7e7ea;
+      --text:#111;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 50% 25%, #fff6, transparent 60%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+
+    .wrap{
+      width:min(820px, 92vw);
+      padding: 28px 0;
+      display:grid;
+      place-items:center;
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      min-height: 360px;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      position:relative;
+      padding: 36px 28px 24px;
+      overflow:hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .speckles{
+      position:absolute; inset:0;
+      pointer-events:none;
+      opacity:0;
+      transition: opacity .35s ease;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0,0,0,.12) 1.2px, transparent 1.3px),
+        radial-gradient(circle at 74% 22%, rgba(0,0,0,.10) 1.1px, transparent 1.2px),
+        radial-gradient(circle at 35% 77%, rgba(0,0,0,.10) 1.1px, transparent 1.2px),
+        radial-gradient(circle at 86% 68%, rgba(0,0,0,.08) 1px, transparent 1.1px),
+        radial-gradient(circle at 52% 48%, rgba(0,0,0,.07) 1px, transparent 1.1px);
+      background-size: 110px 110px, 120px 120px, 140px 140px, 160px 160px, 180px 180px;
+      mix-blend-mode:multiply;
+    }
+    .card.success .speckles{ opacity:.55; }
+
+    .content{
+      position:relative;
+      z-index:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:20px;
+      min-height:300px;
+    }
+
+    h1{
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight:700;
+      color: var(--text);
+      margin:0 0 8px 0;
+      text-align:center;
+      line-height:1.2;
+    }
+    p.sub{
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color:#555;
+      margin:0 0 28px 0;
+      text-align:center;
+    }
+
+    .arena{
+      position:relative;
+      width:100%;
+      height:180px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    button{
+      font-family: inherit;
+      font-size:18px;
+      font-weight:600;
+      padding: 14px 36px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    button:active{ transform:scale(.95); }
+
+    .yesBtn{
+      background: var(--pink);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(233,30,99,.22);
+      transition: transform .2s ease, box-shadow .25s ease;
+    }
+    .yesBtn:hover{
+      box-shadow:0 10px 24px rgba(233,30,99,.32);
+    }
+
+    .noBtn{
+      position:absolute;
+      background: var(--gray);
+      color: var(--text);
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      transition: left .28s ease, top .28s ease;
+    }
+    .noBtn:hover{
+      background:#ddd;
+    }
+
+    .success-msg{
+      display:none;
+      font-size:clamp(1.2rem, 3vw, 1.6rem);
+      color: var(--pink);
+      font-weight:600;
+      text-align:center;
+      animation: fadeInScale .5s ease;
+    }
+    .card.success .success-msg{
+      display:block;
+    }
+    .card.success .question{
+      display:none;
+    }
+
+    @keyframes fadeInScale{
+      from{ opacity:0; transform:scale(.85); }
+      to{ opacity:1; transform:scale(1); }
+    }
+
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:999;
+      opacity:0;
+      transition: opacity .3s;
+    }
+    .confetti.on{
+      opacity:1;
+    }
+    .confetti i{
+      position:absolute;
+      top:-5%;
+      display:block;
+      border-radius:2px;
+      animation: fall 3s linear forwards;
+    }
+    @keyframes fall{
+      to{
+        transform: translateY(110vh) rotate(720deg);
+        opacity:0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="speckles"></div>
+      <div class="content">
+        <div class="question">
+          <h1>Vasudha, will you be my Valentine? 💝</h1>
+          <p class="sub">Choose your answer wisely... 😊</p>
+          <div class="arena" id="arena">
+            <button class="yesBtn" id="yesBtn">Yes! 💕</button>
+            <button class="noBtn" id="noBtn">No</button>
+          </div>
+        </div>
+        <div class="success-msg">
+          🎉 Yay! You made my day! 💖<br>
+          Happy Valentine's Day, Vasudha! 💝
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const card = document.getElementById("card");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const arena = document.getElementById("arena");
+    const confetti = document.getElementById("confetti");
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    const noPhrases = [
+      "No",
+      "Are you sure?",
+      "Really?",
+      "Think again!",
+      "Don't be silly!",
+      "Last chance!",
+      "You might regret this!",
+      "Give it another thought!",
+      "Are you absolutely certain?",
+      "This could be a mistake!",
+      "Have a heart!",
+      "Don't be so cold!",
+      "Change of heart?",
+      "Wouldn't you reconsider?",
+      "Is that your final answer?",
+      "You're breaking my heart 💔"
+    ];
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function moveNoButton(){
+      const a = arena.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      const pad = 10;
+
+      const maxX = a.width - b.width - pad;
+      const maxY = a.height - b.height - pad;
+
+      const x = clamp(Math.random() * maxX, pad, maxX);
+      const y = clamp(Math.random() * maxY, pad, maxY);
+
+      noBtn.style.left = `${x + b.width/2}px`;
+      noBtn.style.top  = `${y + b.height/2}px`;
+    }
+
+    function growYes(){
+      yesScale = Math.min(2.6, yesScale + 0.18);
+      yesBtn.style.transform = `scale(${yesScale})`;
+      yesBtn.style.boxShadow = `0 18px 30px rgba(233,30,99,.28)`;
+    }
+
+    function dodge(e){
+      e.preventDefault?.();
+      noCount++;
+
+      growYes();
+      moveNoButton();
+
+      const idx = clamp(noCount, 0, noPhrases.length - 1);
+      noBtn.textContent = noPhrases[idx];
+    }
+
+    noBtn.addEventListener("mouseenter", dodge);
+    noBtn.addEventListener("click", dodge);
+    noBtn.addEventListener("touchstart", dodge, { passive: false });
+
+    function launchConfetti(){
+      confetti.innerHTML = "";
+      confetti.classList.add("on");
+
+      const colors = ["#e91e63","#ff5a8a","#ffd166","#06d6a0","#118ab2","#8338ec","#f72585","#cdb4db"];
+      const pieces = 140;
+
+      for(let i=0;i<pieces;i++){
+        const el = document.createElement("i");
+        el.style.left = `${Math.random()*100}vw`;
+        el.style.background = colors[(Math.random()*colors.length)|0];
+
+        const w = 6 + Math.random()*10;
+        const h = 10 + Math.random()*18;
+        el.style.width = `${w}px`;
+        el.style.height = `${h}px`;
+
+        el.style.animationDuration = `${2.8 + Math.random()*2.4}s`;
+        el.style.animationDelay = `${Math.random()*0.35}s`;
+
+        confetti.appendChild(el);
+      }
+
+      setTimeout(() => {
+        confetti.classList.remove("on");
+        confetti.innerHTML = "";
+      }, 5200);
+    }
+
+    yesBtn.addEventListener("click", () => {
+      card.classList.add("success");
+      launchConfetti();
+    });
+
+    // Start No near the right, then it runs
+    moveNoButton();
+  </script>
+</body>
+</html>
